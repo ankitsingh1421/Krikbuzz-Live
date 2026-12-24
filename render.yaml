@@ -1,0 +1,20 @@
+# Render Blueprint for the API (the React client goes to Vercel/Netlify, see docs/DEPLOY.md)
+services:
+  - type: web
+    name: krikbuzz-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    plan: starter        # free plans sleep: the live demo match stops while asleep
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: MONGODB_URI, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: REDIS_URL, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: GROQ_API_KEY, sync: false }
