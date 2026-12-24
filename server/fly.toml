@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for krikbuzz-live-l-fobw on 2026-12-24T19:22:01Z
+# fly.toml app configuration file generated for krikbuzz-live-l-fobw on 2026-12-24T19:42:17Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
@@ -7,8 +7,9 @@ app = 'krikbuzz-live-l-fobw'
 primary_region = 'iad'
 
 [build]
+
 [http_service]
-  internal_port = 8080
+  internal_port = 4000
   force_https = true
   auto_stop_machines = 'stop'
   auto_start_machines = true
