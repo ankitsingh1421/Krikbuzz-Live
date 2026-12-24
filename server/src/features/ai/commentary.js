@@ -12,7 +12,9 @@ const queue = [];
 async function lineFor(ball) {
   if (!ball.__forceTemplate && config.llm.commentaryMode === 'llm' && llmAvailable()) {
     try {
-      const out = await complete({ system: COMMENTARY_SYSTEM, user: JSON.stringify(factsOf(ball)), maxTokens: 60, temperature: 0.8, timeoutMs: 3500 });
+      // Wickets and boundaries get priority on the request budget; plain balls only use spare capacity.
+      const notable = ball.wicket || ball.runs >= 4;
+      const out = await complete({ system: COMMENTARY_SYSTEM, user: JSON.stringify(factsOf(ball)), maxTokens: 60, temperature: 0.8, timeoutMs: 3500, minLeft: notable ? 3 : 5 });
       const ok = validateCommentary(out, ball);
       if (ok) return { text: ok, source: 'llm' };
     } catch { /* use the template */ }

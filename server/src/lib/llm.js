@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { createBudget } from './llmBudget.js';
 
 /**
  * Tiny provider-agnostic LLM client (Gemini, Groq, OpenRouter). Nothing here is required:
@@ -18,26 +19,34 @@ function pickProvider() {
 }
 const provider = pickProvider();
 
+const budget = createBudget({ rpm: c.rpm });
 let failures = 0;
 let openUntil = 0;
 
 export const llmProvider = () => provider;
-export const llmAvailable = () => !!provider && Date.now() >= openUntil;
+export const llmAvailable = () => !!provider && Date.now() >= openUntil && !budget.isPaused();
 
 async function post(url, headers, body, timeoutMs) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: ctrl.signal });
-    if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(`LLM HTTP ${res.status}`);
+      err.status = res.status;
+      err.retryAfter = Number(res.headers.get('retry-after')) || 0;
+      throw err;
+    }
     return await res.json();
   } finally {
     clearTimeout(t);
   }
 }
 
-export async function complete({ system, user, maxTokens = 120, temperature = 0.2, timeoutMs = c.timeoutMs }) {
+export async function complete({ system, user, maxTokens = 120, temperature = 0.2, timeoutMs = c.timeoutMs, minLeft = 1 }) {
   if (!llmAvailable()) throw new Error('llm_unavailable');
+  // Stay inside the provider quota: if the budget is spent, callers fall back (templates, rules) without a request.
+  if (!budget.tryAcquire(minLeft)) throw new Error('llm_budget');
   try {
     let text = '';
     if (provider === 'gemini') {
@@ -70,6 +79,12 @@ export async function complete({ system, user, maxTokens = 120, temperature = 0.
     failures = 0;
     return text.trim();
   } catch (e) {
+    if (e.status === 429) {
+      // Quota hit anyway: pause every LLM call for the time the provider asks (default 60s). Not a generic failure.
+      budget.pause((e.retryAfter || 60) * 1000);
+      console.warn(`[llm] rate limited (429), paused ${e.retryAfter || 60}s; using fallbacks`);
+      throw e;
+    }
     failures += 1;
     if (failures >= 3) { openUntil = Date.now() + 30_000; failures = 0; console.warn('[llm] circuit open for 30s:', e.message); }
     throw e;

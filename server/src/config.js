@@ -29,6 +29,7 @@ export const config = {
     openrouterKey: env.OPENROUTER_API_KEY || '',
     openrouterModel: env.OPENROUTER_MODEL || 'meta-llama/llama-3.1-8b-instruct:free',
     timeoutMs: int(env.LLM_TIMEOUT_MS, 4000),
+    rpm: int(env.LLM_RPM, 10), // requests per minute we allow ourselves (set to your provider's free-tier limit minus a margin)
     commentaryMode: env.COMMENTARY_MODE || 'llm',
   },
 };
