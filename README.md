@@ -2,7 +2,7 @@
  
 A real-time cricket match centre for fans on their phones: live scoreboard, ball-by-ball feed with AI commentary, over predictions with a leaderboard, fan chat with AI moderation, and "Ask the match", an assistant that answers only from stored data.
  
-- **Live app:** `https://krikbuzz-live-ivory-eight.vercel.app/`  ·  **API:** `https://krikbuzz-live-l-fobw.fly.dev/api/health`
+- **Live app:** [krikbuzz-live-ivory-eight.vercel.app](https://krikbuzz-live-ivory-eight.vercel.app/) · **API:** [https://krikbuzz-live-l-fobw.fly.dev](https://krikbuzz-live-l-fobw.fly.dev/api/health)
 - **Stack:** React (Vite) · Node.js + Express · MongoDB · native WebSockets (`ws`) · optional Redis pub/sub · Gemini / Groq / OpenRouter
 - Architecture, data model and trade-offs: see [ARCHITECTURE.md](ARCHITECTURE.md)
  
